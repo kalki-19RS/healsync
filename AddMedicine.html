@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add Medicine - HealSync</title>
+  <link rel="stylesheet" href="styles.css"> <!-- Reuse dashboard styles -->
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4ff;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 60px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      color: #2a2f45;
+    }
+
+    label {
+      display: block;
+      margin: 15px 0 5px;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin-bottom: 15px;
+    }
+
+    button[type="submit"] {
+      background: #0052cc;
+      color: white;
+      padding: 12px;
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button[type="submit"]:hover {
+      background: #003d99;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 20px;
+      color: #0052cc;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Time field layout */
+    .time-field {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .time-field input[type="time"] {
+      flex: 1;
+    }
+
+    .add-btn, .remove-btn {
+      border: none;
+      padding: 4px 10px;
+      font-size: 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+
+    .add-btn {
+      background-color: #28a745;
+      color: white;
+    }
+
+    .add-btn:hover {
+      background-color: #56554e;
+    }
+
+    .remove-btn {
+      background-color: #dc3545;
+      color: white;
+    }
+
+    .remove-btn:hover {
+      background-color: #c82333;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="dashboard.jsp" class="back-link">← Back to Dashboard</a>
+    <h2>Add Medicine</h2>
+    <form action="http://localhost:8080/healsync/AddMedicine" method="post">
+      
+      <label for="medicineName">Medicine Name</label>
+      <input type="text" id="medicineName" name="medicineName" placeholder="Add your Medicine Name">
+
+      <label for="startDate">Start Date</label>
+      <input type="date" id="startDate" name="startDate" required>
+
+      <label for="endDate">End Date</label>
+      <input type="date" id="endDate" name="endDate" required>
+
+      <label for="dosageCount">Number of Dosages per Day</label>
+      <input type="number" id="dosageCount" name="dosageCount" placeholder="Dose Per Day" min="1" max="6" required>
+
+      <label>Medicine Time</label>
+      <div id="timeFields">
+        <div class="time-field">
+          <input type="time" name="time[]" required>
+          <button type="button" class="add-btn" onclick="addTimeField()">+</button>
+        </div>
+      </div>
+
+      <label for="reminderType">Reminder Type</label>
+      <select id="reminderType" name="reminderType" required>
+        <option value="">Select</option>
+        <option value="Notification">Notification</option>
+        <option value="Email">Email</option>
+        <option value="Both">Both</option>
+      </select>
+
+      <label for="dosageInstructions">Dosage Instructions (Optional)</label>
+      <textarea id="dosageInstructions" name="dosageInstructions" rows="3" placeholder="e.g., Take after breakfast"></textarea>
+
+      <button type="submit">Add Medicine</button>
+    </form>
+  </div>
+
+  <script>
+    
+    function addTimeField() {
+      const div = document.createElement("div");
+      div.className = "time-field";
+      div.innerHTML = `<input type="time" name="time[]" required>
+                       <button type="button" class="remove-btn" onclick="removeTimeField(this)">&#10006;</button>`;
+      document.getElementById("timeFields").appendChild(div);
+    }
+
+    function removeTimeField(button) {
+      const field = button.parentNode;
+      field.remove();
+    } 
+
+    
+  // Set today's date in YYYY-MM-DD format
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth() + 1).padStart(2, '0');
+  const dd = String(today.getDate()).padStart(2, '0');
+  const formattedToday = `${yyyy}-${mm}-${dd}`;
+
+  const startDateInput = document.getElementById("startDate");
+  const endDateInput = document.getElementById("endDate");
+
+  // Set min attributes
+  startDateInput.setAttribute("min", formattedToday);
+  endDateInput.setAttribute("min", formattedToday);
+
+  // Add form validation
+  document.querySelector("form").addEventListener("submit", function(event) {
+    const startDate = startDateInput.value;
+    const endDate = endDateInput.value;
+
+    if (startDate < formattedToday) {
+      alert("Start Date cannot be before today.");
+      startDateInput.focus();
+      event.preventDefault();
+      return;
+    }
+
+    if (endDate < startDate) {
+      alert("End Date cannot be before Start Date.");
+      endDateInput.focus();
+      event.preventDefault();
+      return;
+    }
+  });
+
+  </script>
+</body>
+</html>
