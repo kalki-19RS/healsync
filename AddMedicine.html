@@ -149,22 +149,42 @@
   </div>
 
   <script>
-    
-    function addTimeField() {
+  function addTimeField() {
+    const div = document.createElement("div");
+    div.className = "time-field";
+    div.innerHTML = `<input type="time" name="time[]" required>
+                     <button type="button" class="remove-btn" onclick="removeTimeField(this)">&#10006;</button>`;
+    document.getElementById("timeFields").appendChild(div);
+  }
+
+  function removeTimeField(button) {
+    const field = button.parentNode;
+    field.remove();
+  }
+
+  // ✅ Generate time slots automatically based on dosage count
+  document.getElementById("dosageCount").addEventListener("input", function () {
+    const count = parseInt(this.value) || 0;
+    const container = document.getElementById("timeFields");
+    container.innerHTML = ""; // clear old fields
+
+    for (let i = 1; i < count; i++) {
       const div = document.createElement("div");
       div.className = "time-field";
       div.innerHTML = `<input type="time" name="time[]" required>
                        <button type="button" class="remove-btn" onclick="removeTimeField(this)">&#10006;</button>`;
-      document.getElementById("timeFields").appendChild(div);
+      container.appendChild(div);
     }
 
-    function removeTimeField(button) {
-      const field = button.parentNode;
-      field.remove();
-    } 
+    // ✅ Always include one "Add" button at the end
+    const addDiv = document.createElement("div");
+    addDiv.className = "time-field";
+    addDiv.innerHTML = `<input type="time" name="time[]" required>
+                        <button type="button" class="add-btn" onclick="addTimeField()">+</button>`;
+    container.appendChild(addDiv);
+  });
 
-    
-  // Set today's date in YYYY-MM-DD format
+  // ✅ Date validations (unchanged)
   const today = new Date();
   const yyyy = today.getFullYear();
   const mm = String(today.getMonth() + 1).padStart(2, '0');
@@ -174,11 +194,9 @@
   const startDateInput = document.getElementById("startDate");
   const endDateInput = document.getElementById("endDate");
 
-  // Set min attributes
   startDateInput.setAttribute("min", formattedToday);
   endDateInput.setAttribute("min", formattedToday);
 
-  // Add form validation
   document.querySelector("form").addEventListener("submit", function(event) {
     const startDate = startDateInput.value;
     const endDate = endDateInput.value;
@@ -197,7 +215,7 @@
       return;
     }
   });
+</script>
 
-  </script>
 </body>
 </html>

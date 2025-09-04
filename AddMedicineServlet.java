@@ -11,7 +11,7 @@ public class AddMedicineServlet extends HttpServlet {
         String dosageInstructions = request.getParameter("dosageInstructions");
         String reminderType = request.getParameter("reminderType");
         int dosageCount = Integer.parseInt(request.getParameter("dosageCount"));
-        String[] times = request.getParameterValues("time[]");
+        String[] times = request.getParameterValues("time[]"); // ✅ multiple times come here
 
         HttpSession session = request.getSession(false);
         if (session == null || session.getAttribute("userId") == null) {
@@ -29,7 +29,7 @@ public class AddMedicineServlet extends HttpServlet {
             Class.forName("com.mysql.cj.jdbc.Driver");
             conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/healsync_db", "rohan", "Rohan@1903");
 
-            // Insert into medicine_schedule
+            // ✅ Insert into medicine_schedule
             String insertMedicine = "INSERT INTO medicine_schedule (user_id, medicine_name, start_date, end_date, dosage_count, dosage_instructions, reminder_type) VALUES (?, ?, ?, ?, ?, ?, ?)";
             pst = conn.prepareStatement(insertMedicine, Statement.RETURN_GENERATED_KEYS);
             pst.setInt(1, userId);
@@ -37,7 +37,7 @@ public class AddMedicineServlet extends HttpServlet {
             pst.setString(3, startDate);
             pst.setString(4, endDate);
             pst.setInt(5, dosageCount);
-            pst.setString(6, dosageInstructions);
+            pst.setString(6, (dosageInstructions == null || dosageInstructions.isEmpty()) ? null : dosageInstructions);
             pst.setString(7, reminderType);
 
             int rowsInserted = pst.executeUpdate();
@@ -49,17 +49,25 @@ public class AddMedicineServlet extends HttpServlet {
                     medicineId = rs.getInt(1);
                 }
 
-                // Insert times into medicine_times
-                String insertTime = "INSERT INTO medicine_times (medicine_id, med_time) VALUES (?, ?)";
-                pst = conn.prepareStatement(insertTime);
-                for (String time : times) {
-                    if (time != null && !time.trim().isEmpty()) {
-                        pst.setInt(1, medicineId);
-                        pst.setTime(2, Time.valueOf(time + ":00")); // append seconds
-                        pst.addBatch();
+                // ✅ Insert times into medicine_times
+                if (times != null && times.length > 0) {
+                    String insertTime = "INSERT INTO medicine_times (medicine_id, med_time) VALUES (?, ?)";
+                    pst = conn.prepareStatement(insertTime);
+
+                    for (String time : times) {
+                        if (time != null && !time.trim().isEmpty()) {
+                            try {
+                                // Convert HH:mm → SQL Time
+                                pst.setInt(1, medicineId);
+                                pst.setTime(2, Time.valueOf(time + ":00")); // safely append seconds
+                                pst.addBatch();
+                            } catch (IllegalArgumentException e) {
+                                System.out.println("⚠️ Skipping invalid time format: " + time);
+                            }
+                        }
                     }
+                    pst.executeBatch();
                 }
-                pst.executeBatch();
 
                 response.sendRedirect("dashboard?added=success");
             } else {

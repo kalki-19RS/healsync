@@ -107,102 +107,143 @@
 <!-- ✅ Alarm Notification Script -->
 <script>
     const todayMeds = [];
-    <% 
-        if (todayMedicines != null && !todayMedicines.isEmpty()) {
-            for (Map<String, String> med : todayMedicines) {
-                String name = med.get("name");
-                String time = med.get("time");
-    %>
-        todayMeds.push({ name: '<%= name %>', time: '<%= time %>', notified: false });
-    <% 
-            }
+<% 
+    if (todayMedicines != null && !todayMedicines.isEmpty()) {
+        for (Map<String, String> med : todayMedicines) {
+            String name = med.get("name");
+            String time = med.get("time");
+%>
+    todayMeds.push({ name: '<%= name %>', time: '<%= time %>', notified: false, alarmTimeout: null });
+<% 
         }
-    %>
-
-    const alarmAudio = new Audio("sounds/alarm.mp3");
-    alarmAudio.volume = 1.0;
-
-    if (Notification.permission !== "granted") {
-        Notification.requestPermission();
     }
+%>
 
-    // ✅ Create in-page popup container (center of screen)
-    const popup = document.createElement("div");
-    popup.id = "medicinePopup";
-    popup.style.position = "fixed";
-    popup.style.top = "50%";
-    popup.style.left = "50%";
-    popup.style.transform = "translate(-50%, -50%)";
-    popup.style.padding = "20px 30px";
-    popup.style.backgroundColor = "#ffe6e6";
-    popup.style.color = "#800000";
-    popup.style.fontSize = "18px";
-    popup.style.fontWeight = "bold";
-    popup.style.borderRadius = "12px";
-    popup.style.boxShadow = "0 6px 12px rgba(0,0,0,0.3)";
+const alarmAudio = new Audio("sounds/alarm.mp3");
+alarmAudio.volume = 1.0;
+
+if (Notification.permission !== "granted") {
+    Notification.requestPermission();
+}
+
+// ✅ Create popup container
+const popup = document.createElement("div");
+popup.id = "medicinePopup";
+popup.style.position = "fixed";
+popup.style.top = "50%";
+popup.style.left = "50%";
+popup.style.transform = "translate(-50%, -50%)";
+popup.style.padding = "20px 30px";
+popup.style.backgroundColor = "#ffe6e6";
+popup.style.color = "#800000";
+popup.style.fontSize = "18px";
+popup.style.fontWeight = "bold";
+popup.style.borderRadius = "12px";
+popup.style.boxShadow = "0 6px 12px rgba(0,0,0,0.3)";
+popup.style.display = "none";
+popup.style.zIndex = "9999";
+popup.style.textAlign = "center";
+document.body.appendChild(popup);
+
+// ✅ Message span
+const popupMessage = document.createElement("span");
+popup.appendChild(popupMessage);
+
+// ✅ "Mark as Taken" button
+const takenBtn = document.createElement("button");
+takenBtn.innerText = "Mark as Taken";
+takenBtn.style.marginLeft = "15px";
+takenBtn.style.padding = "8px 14px";
+takenBtn.style.border = "none";
+takenBtn.style.borderRadius = "6px";
+takenBtn.style.backgroundColor = "#28a745";
+takenBtn.style.color = "#fff";
+takenBtn.style.cursor = "pointer";
+takenBtn.style.fontSize = "16px";
+popup.appendChild(takenBtn);
+
+// ✅ Handle "Mark as Taken"
+takenBtn.addEventListener("click", () => {
+    stopAlarm();
+    hidePopup();
+    console.log("✅ Dose marked as TAKEN");
+    // TODO: send AJAX/Fetch to backend to mark dose as taken
+});
+
+// ✅ Show popup
+function showPopup(med) {
+    popupMessage.innerHTML = `⏰ Time to take <b>${med.name}</b> now!`;
+    popup.style.display = "block";
+}
+
+// ✅ Hide popup
+function hidePopup() {
     popup.style.display = "none";
-    popup.style.zIndex = "9999";
-    popup.style.textAlign = "center";
-    document.body.appendChild(popup);
+}
 
-    // ✅ Message span
-    const popupMessage = document.createElement("span");
-    popup.appendChild(popupMessage);
+// ✅ Stop alarm
+function stopAlarm() {
+    alarmAudio.pause();
+    alarmAudio.currentTime = 0;
+}
 
-    // ✅ "Mark as Taken" button
-    const takenBtn = document.createElement("button");
-    takenBtn.innerText = "Mark as Taken";
-    takenBtn.style.marginLeft = "15px";
-    takenBtn.style.padding = "8px 14px";
-    takenBtn.style.border = "none";
-    takenBtn.style.borderRadius = "6px";
-    takenBtn.style.backgroundColor = "#28a745";
-    takenBtn.style.color = "#fff";
-    takenBtn.style.cursor = "pointer";
-    takenBtn.style.fontSize = "16px";
-    popup.appendChild(takenBtn);
+// ✅ Trigger alarm (with auto-miss if user does nothing)
+function triggerAlarm(med) {
+    alarmAudio.currentTime = 0;
+    alarmAudio.play().catch(err => console.log("Alarm play failed:", err));
+    showPopup(med);
 
-    takenBtn.addEventListener("click", () => {
-        alarmAudio.pause();
-        popup.style.display = "none";
-    });
-
-    // ✅ Function to show popup with medicine name
-    function showPopup(medicineName) {
-        popupMessage.innerHTML = `⏰ Time to take <b>${medicineName}</b> now!`;
-        popup.style.display = "block";
-    }
-
-    // ✅ Main check function
-    function checkAndTriggerAlarms() {
-        const now = new Date();
-        const currentHour = now.getHours();
-        const currentMinutes = now.getMinutes();
-
-        todayMeds.forEach(med => {
-            const [hour, minute] = med.time.split(":").map(Number);
-
-            if (hour === currentHour && minute === currentMinutes && !med.notified) {
-                alarmAudio.currentTime = 0;
-                alarmAudio.play().catch(err => console.log("Alarm play failed:", err));
-
-                if (Notification.permission === "granted") {
-                    new Notification("⏰ Medicine Reminder", {
-                        body: `Time to take ${med.name} now!`,
-                        icon: "sounds/pill.png"
-                    });
-                }
-
-                showPopup(med.name);
-                med.notified = true;
-            }
+    if (Notification.permission === "granted") {
+        new Notification("⏰ Medicine Reminder", {
+            body: `Time to take ${med.name} now!`,
+            icon: "sounds/pill.png"
         });
     }
 
-    // ✅ Check every 20s (you can change to 60s in production)
-    setInterval(checkAndTriggerAlarms, 20000);
+    // Auto-stop after 30s if user ignores it
+    med.alarmTimeout = setTimeout(() => {
+        stopAlarm();
+        hidePopup();
+        console.log("❌ Dose marked as MISSED:", med.name);
+        // TODO: send AJAX/Fetch to backend to mark dose as missed
+    }, 30000); // 30 seconds
+}
+
+// ✅ Main check function
+function checkAndTriggerAlarms() {
+    const now = new Date();
+    const currentHour = now.getHours();
+    const currentMinutes = now.getMinutes();
+
+    todayMeds.forEach(med => {
+        const [hour, minute] = med.time.split(":").map(Number);
+
+        if (hour === currentHour && minute === currentMinutes && !med.notified) {
+            triggerAlarm(med);
+            med.notified = true;
+        }
+    });
+}
+
+// ✅ Run check every 5 seconds
+setInterval(checkAndTriggerAlarms, 5000);
+
+// ✅ Reset flags daily at midnight
+function resetDailyFlags() {
+    todayMeds.forEach(med => {
+        med.notified = false;
+        med.alarmTimeout = null;
+    });
+}
+const millisTillMidnight = new Date().setHours(24,0,0,0) - Date.now();
+setTimeout(() => {
+    resetDailyFlags();
+    setInterval(resetDailyFlags, 24*60*60*1000);
+}, millisTillMidnight);
+
+
+
+
 </script>
-
-
 </body>
 </html>
