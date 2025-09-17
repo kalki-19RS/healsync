@@ -8,6 +8,8 @@
 
     String username = (String) session.getAttribute("name");
     List<Map<String, String>> todayMedicines = (List<Map<String, String>>) request.getAttribute("todayMedicines");
+    List<Map<String, Object>> missedDoses = (List<Map<String, Object>>) request.getAttribute("missedDoses");
+    String todayDate = new java.text.SimpleDateFormat("yyyy-MM-dd").format(new java.util.Date());
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -17,7 +19,6 @@
   <title>HealSync Dashboard</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
-    /* styles unchanged */
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
     body { display: flex; height: 100vh; background: #f5f7fa; }
     .sidebar { width: 250px; background: #313a46; color: #fff; display: flex; flex-direction: column; padding: 20px; }
@@ -37,8 +38,13 @@
     .medicine-reminders { margin-top: 40px; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06); }
     .medicine-reminders h3 { margin-bottom: 10px; font-size: 18px; }
     #medicine-list li { margin-bottom: 6px; font-size: 15px; }
-    .debug { margin-top: 20px; padding: 10px; background: #ffe9e9; border: 1px solid #e0b4b4; font-size: 13px; color: #333; }
+    .missed-doses { margin-top: 40px; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06); }
+    .missed-doses h3 { margin-bottom: 10px; font-size: 18px; color: #c00; }
+    .missed-doses li { margin-bottom: 6px; font-size: 15px; color: #900; }
     @keyframes fadeIn { from {opacity: 0; transform: translateY(10px);} to {opacity: 1; transform: translateY(0);} }
+    button { margin-left: 10px; padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-size: 15px; }
+    .btn-taken { background: #28a745; color: #fff; }
+    .btn-skip { background: #dc3545; color: #fff; }
   </style>
 </head>
 <body>
@@ -81,15 +87,16 @@
       </a>
       <div class="card">
         <h3>Missed Doses</h3>
-        <p>1 dose was missed yesterday.</p>
+        <p><%= missedDoses != null ? missedDoses.size() : 0 %> dose(s) missed today.</p>
+
       </div>
-      <div class="card">
-        <h3>Generate PDF Report</h3>
-        <p>Download your monthly dosage history.</p>
+      <div class="card" onclick="window.location.href='PdfReportServlet'">
+      <h3>Generate PDF Report</h3>
+      <p>Download your dosage history.</p>
       </div>
+
     </div>
 
-    <!-- ✅ Medicine Reminders Section -->
     <div class="medicine-reminders">
       <h3>Today's Medicines:</h3>
       <ul id="medicine-list">
@@ -102,9 +109,24 @@
         <% } %>
       </ul>
     </div>
+
+    <div class="missed-doses">
+      <h3>Missed Doses:</h3>
+      <ul>
+        <% if (missedDoses != null && !missedDoses.isEmpty()) {
+              for (Map<String, Object> dose : missedDoses) { %>
+            <li>
+              <%= dose.get("name") %> at <%= dose.get("time") %> 
+              (<%= dose.get("eventDate") %>) - <%= dose.get("status") %>
+            </li>
+        <%   }
+           } else { %>
+            <li>No missed doses today 🎉</li>
+        <% } %>
+      </ul>
+    </div>
   </main>
 
-<!-- ✅ Alarm Notification Script -->
 <script>
     const todayMeds = [];
 <% 
@@ -126,7 +148,9 @@ if (Notification.permission !== "granted") {
     Notification.requestPermission();
 }
 
-// ✅ Create popup container
+let currentMed = null;
+
+// ✅ Popup
 const popup = document.createElement("div");
 popup.id = "medicinePopup";
 popup.style.position = "fixed";
@@ -145,49 +169,56 @@ popup.style.zIndex = "9999";
 popup.style.textAlign = "center";
 document.body.appendChild(popup);
 
-// ✅ Message span
 const popupMessage = document.createElement("span");
 popup.appendChild(popupMessage);
 
-// ✅ "Mark as Taken" button
+// ✅ Mark as Taken button
 const takenBtn = document.createElement("button");
 takenBtn.innerText = "Mark as Taken";
-takenBtn.style.marginLeft = "15px";
-takenBtn.style.padding = "8px 14px";
-takenBtn.style.border = "none";
-takenBtn.style.borderRadius = "6px";
-takenBtn.style.backgroundColor = "#28a745";
-takenBtn.style.color = "#fff";
-takenBtn.style.cursor = "pointer";
-takenBtn.style.fontSize = "16px";
+takenBtn.className = "btn-taken";
 popup.appendChild(takenBtn);
 
-// ✅ Handle "Mark as Taken"
+// ✅ Skip Medicine button
+const skipBtn = document.createElement("button");
+skipBtn.innerText = "Skip Medicine";
+skipBtn.className = "btn-skip";
+popup.appendChild(skipBtn);
+
 takenBtn.addEventListener("click", () => {
     stopAlarm();
     hidePopup();
-    console.log("✅ Dose marked as TAKEN");
-    // TODO: send AJAX/Fetch to backend to mark dose as taken
+    if (currentMed) {
+        logDose(currentMed, "TAKEN");
+    }
 });
 
-// ✅ Show popup
+skipBtn.addEventListener("click", () => {
+    stopAlarm();
+    hidePopup();
+    if (currentMed) {
+        logDose(currentMed, "SKIPPED");
+    }
+});
+
 function showPopup(med) {
     popupMessage.innerHTML = `⏰ Time to take <b>${med.name}</b> now!`;
     popup.style.display = "block";
+    currentMed = med;
+}
+function hidePopup() { popup.style.display = "none"; }
+function stopAlarm() { alarmAudio.pause(); alarmAudio.currentTime = 0; }
+
+function logDose(med, status) {
+    fetch("DoseServlet", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "medicineName=" + encodeURIComponent(med.name) +
+              "&medTime=" + encodeURIComponent(med.time) +
+              "&eventDate=" + "<%= todayDate %>" +
+              "&status=" + status
+    }).then(res => console.log("✅ Dose logged:", med.name, status));
 }
 
-// ✅ Hide popup
-function hidePopup() {
-    popup.style.display = "none";
-}
-
-// ✅ Stop alarm
-function stopAlarm() {
-    alarmAudio.pause();
-    alarmAudio.currentTime = 0;
-}
-
-// ✅ Trigger alarm (with auto-miss if user does nothing)
 function triggerAlarm(med) {
     alarmAudio.currentTime = 0;
     alarmAudio.play().catch(err => console.log("Alarm play failed:", err));
@@ -200,16 +231,14 @@ function triggerAlarm(med) {
         });
     }
 
-    // Auto-stop after 30s if user ignores it
+    // Auto-mark MISSED after 30s if no action
     med.alarmTimeout = setTimeout(() => {
         stopAlarm();
         hidePopup();
-        console.log("❌ Dose marked as MISSED:", med.name);
-        // TODO: send AJAX/Fetch to backend to mark dose as missed
-    }, 30000); // 30 seconds
+        logDose(med, "MISSED");
+    }, 30000);
 }
 
-// ✅ Main check function
 function checkAndTriggerAlarms() {
     const now = new Date();
     const currentHour = now.getHours();
@@ -217,33 +246,13 @@ function checkAndTriggerAlarms() {
 
     todayMeds.forEach(med => {
         const [hour, minute] = med.time.split(":").map(Number);
-
         if (hour === currentHour && minute === currentMinutes && !med.notified) {
             triggerAlarm(med);
             med.notified = true;
         }
     });
 }
-
-// ✅ Run check every 5 seconds
 setInterval(checkAndTriggerAlarms, 5000);
-
-// ✅ Reset flags daily at midnight
-function resetDailyFlags() {
-    todayMeds.forEach(med => {
-        med.notified = false;
-        med.alarmTimeout = null;
-    });
-}
-const millisTillMidnight = new Date().setHours(24,0,0,0) - Date.now();
-setTimeout(() => {
-    resetDailyFlags();
-    setInterval(resetDailyFlags, 24*60*60*1000);
-}, millisTillMidnight);
-
-
-
-
 </script>
 </body>
 </html>

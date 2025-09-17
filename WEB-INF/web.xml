@@ -68,5 +68,24 @@
       <url-pattern>/dashboard</url-pattern>
   </servlet-mapping>
 
-</web-app>
+  <!-- 🔹 DoseStatus -->
+  <servlet>
+      <servlet-name>DoseServlet</servlet-name>
+      <servlet-class>DoseServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+      <servlet-name>DoseServlet</servlet-name>
+      <url-pattern>/DoseServlet</url-pattern>
+  </servlet-mapping>
+
+  <!-- 🔹 PdfReport -->
+  <servlet>
+      <servlet-name>PdfReportServlet</servlet-name>
+      <servlet-class>PdfReportServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+      <servlet-name>PdfReportServlet</servlet-name>
+      <url-pattern>/PdfReportServlet</url-pattern>
+  </servlet-mapping>
+  </web-app>
 
