@@ -1,10 +1,26 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Registration Successful</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registration Successful</title>
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-    <h2>You have registered successfully!</h2>
-    <a href="login.html">Go to Login</a>
+<body class="flex items-center justify-center min-h-screen bg-gradient-to-r from-blue-500 to-indigo-600">
+  <div class="bg-white shadow-xl rounded-2xl p-8 text-center max-w-md w-full">
+    <div class="flex justify-center mb-4">
+      <!-- Success Icon -->
+      <svg class="w-16 h-16 text-green-500" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+    </div>
+    <h2 class="text-2xl font-bold text-gray-800 mb-2">Registration Successful 🎉</h2>
+    <p class="text-gray-600 mb-6">You have registered successfully! You can now log in and start exploring.</p>
+    
+    <a href="login.html" 
+       class="inline-block bg-indigo-600 text-white px-6 py-2 rounded-xl shadow-md hover:bg-indigo-700 transition">
+       Go to Login
+    </a>
+  </div>
 </body>
 </html>

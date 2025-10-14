@@ -3,168 +3,127 @@
 <head>
   <meta charset="UTF-8">
   <title>Add Medicine - HealSync</title>
-  <link rel="stylesheet" href="styles.css"> <!-- Reuse dashboard styles -->
-  <style>
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      background: #f0f4ff;
-      margin: 0;
-      padding: 0;
-    }
-
-    .container {
-      max-width: 500px;
-      margin: 60px auto;
-      background: white;
-      padding: 30px;
-      border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-    }
-
-    h2 {
-      text-align: center;
-      color: #2a2f45;
-    }
-
-    label {
-      display: block;
-      margin: 15px 0 5px;
-      font-weight: 600;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 10px;
-      border-radius: 6px;
-      border: 1px solid #ccc;
-      margin-bottom: 15px;
-    }
-
-    button[type="submit"] {
-      background: #0052cc;
-      color: white;
-      padding: 12px;
-      width: 100%;
-      border: none;
-      border-radius: 8px;
-      font-weight: bold;
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    button[type="submit"]:hover {
-      background: #003d99;
-    }
-
-    .back-link {
-      display: inline-block;
-      margin-bottom: 20px;
-      color: #0052cc;
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .back-link:hover {
-      text-decoration: underline;
-    }
-
-    /* Time field layout */
-    .time-field {
-      display: flex;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .time-field input[type="time"] {
-      flex: 1;
-    }
-
-    .add-btn, .remove-btn {
-      border: none;
-      padding: 4px 10px;
-      font-size: 16px;
-      border-radius: 4px;
-      cursor: pointer;
-      margin-left: 8px;
-    }
-
-    .add-btn {
-      background-color: #28a745;
-      color: white;
-    }
-
-    .add-btn:hover {
-      background-color: #56554e;
-    }
-
-    .remove-btn {
-      background-color: #dc3545;
-      color: white;
-    }
-
-    .remove-btn:hover {
-      background-color: #c82333;
-    }
-  </style>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-  <div class="container">
-    <a href="dashboard.jsp" class="back-link">← Back to Dashboard</a>
-    <h2>Add Medicine</h2>
-    <form action="http://localhost:8080/healsync/AddMedicine" method="post">
+<body class="min-h-screen bg-gradient-to-r from-teal-400 via-blue-500 to-indigo-600 flex items-center justify-center p-6">
+
+  <!-- Form Card -->
+  <div class="w-full max-w-lg bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl p-8">
+    
+   <!-- Back Link -->
+    <a href="dashboard" class="text-indigo-700 font-semibold hover:underline block mb-4">
+      ← Back to Dashboard
+    </a>
+    
+    <!-- Title -->
+    <h2 class="text-3xl font-extrabold text-center text-gray-800 mb-6 flex items-center justify-center gap-2">
+      <span>💊</span> Add Medicine
+    </h2>
+
+    <!-- Form -->
+    <form action="http://localhost:8080/healsync/AddMedicine" method="post" class="space-y-5">
       
-      <label for="medicineName">Medicine Name</label>
-      <input type="text" id="medicineName" name="medicineName" placeholder="Add your Medicine Name">
+      <!-- Medicine Name -->
+      <div>
+        <label for="medicineName" class="block font-medium text-gray-700 mb-1">Medicine Name</label>
+        <input type="text" id="medicineName" name="medicineName" placeholder="e.g., Paracetamol"
+          class="w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none" required>
+      </div>
 
-      <label for="startDate">Start Date</label>
-      <input type="date" id="startDate" name="startDate" required>
+      <!-- Start Date -->
+      <div>
+        <label for="startDate" class="block font-medium text-gray-700 mb-1">Start Date</label>
+        <input type="date" id="startDate" name="startDate" required
+          class="w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none">
+      </div>
 
-      <label for="endDate">End Date</label>
-      <input type="date" id="endDate" name="endDate" required>
+      <!-- End Date -->
+      <div>
+        <label for="endDate" class="block font-medium text-gray-700 mb-1">End Date</label>
+        <input type="date" id="endDate" name="endDate" required
+          class="w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none">
+      </div>
 
-      <label for="dosageCount">Number of Dosages per Day</label>
-      <input type="number" id="dosageCount" name="dosageCount" placeholder="Dose Per Day" min="1" max="6" required>
+      <!-- Dosage Count -->
+      <div>
+        <label for="dosageCount" class="block font-medium text-gray-700 mb-1">Number of Dosages per Day</label>
+        <input type="number" id="dosageCount" name="dosageCount" placeholder="e.g., 3" min="1" max="6" required
+          class="w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none">
+      </div>
 
-      <label>Medicine Time</label>
-      <div id="timeFields">
-        <div class="time-field">
-          <input type="time" name="time[]" required>
-          <button type="button" class="add-btn" onclick="addTimeField()">+</button>
+      <!-- Medicine Times -->
+      <div>
+        <label class="block font-medium text-gray-700 mb-1">Medicine Time</label>
+        <div id="timeFields" class="space-y-2">
+          <div class="flex items-center space-x-2">
+            <input type="time" name="time[]" required
+              class="flex-1 px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none">
+            <button type="button" class="bg-green-500 text-white px-3 py-2 rounded-lg hover:bg-green-600 transition" onclick="addTimeField()">+</button>
+          </div>
         </div>
       </div>
 
-      <label for="reminderType">Reminder Type</label>
-      <select id="reminderType" name="reminderType" required>
-        <option value="">Select</option>
-        <option value="Notification">Notification</option>
-        <option value="Email">Email</option>
-        <option value="Both">Both</option>
-      </select>
+      <!-- Reminder Type -->
+      <div>
+        <label for="reminderType" class="block font-medium text-gray-700 mb-1">Reminder Type</label>
+        <select id="reminderType" name="reminderType" required
+          class="w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none">
+          <option value="">Select</option>
+          <option value="Notification">Notification</option>
+          
+        </select>
+      </div>
 
-      <label for="dosageInstructions">Dosage Instructions (Optional)</label>
-      <textarea id="dosageInstructions" name="dosageInstructions" rows="3" placeholder="e.g., Take after breakfast"></textarea>
+      <!-- Dosage Instructions -->
+      <div>
+        <label for="dosageInstructions" class="block font-medium text-gray-700 mb-1">Dosage Instructions (Optional)</label>
+        <textarea id="dosageInstructions" name="dosageInstructions" rows="3" placeholder="e.g., Take after breakfast"
+          class="w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none"></textarea>
+      </div>
 
-      <button type="submit">Add Medicine</button>
+      <!-- Submit Button -->
+      <button type="submit"
+        class="w-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white font-bold py-3 rounded-xl shadow-lg hover:scale-105 transition transform">
+        ➕ Add Medicine
+      </button>
     </form>
   </div>
 
+  <!-- Script -->
   <script>
+
+    // ✅ Add time field function with max limit
   function addTimeField() {
+    const container = document.getElementById("timeFields");
+    const existingFields = container.querySelectorAll('input[name="time[]"]').length;
+
+    if (existingFields >= 6) {
+      alert("Maximum 6 time slots allowed.");
+      return;
+    }
+
     const div = document.createElement("div");
     div.className = "time-field";
     div.innerHTML = `<input type="time" name="time[]" required>
                      <button type="button" class="remove-btn" onclick="removeTimeField(this)">&#10006;</button>`;
-    document.getElementById("timeFields").appendChild(div);
+    container.appendChild(div);
   }
 
   function removeTimeField(button) {
-    const field = button.parentNode;
-    field.remove();
+    button.parentNode.remove();
   }
 
   // ✅ Generate time slots automatically based on dosage count
   document.getElementById("dosageCount").addEventListener("input", function () {
-    const count = parseInt(this.value) || 0;
+    let count = parseInt(this.value) || 0;
+
+    if (count > 6) {
+      count = 6;
+      this.value = 6;
+      alert("Maximum allowed dosage count is 6.");
+    }
+
     const container = document.getElementById("timeFields");
     container.innerHTML = ""; // clear old fields
 
@@ -184,38 +143,23 @@
     container.appendChild(addDiv);
   });
 
-  // ✅ Date validations (unchanged)
-  const today = new Date();
-  const yyyy = today.getFullYear();
-  const mm = String(today.getMonth() + 1).padStart(2, '0');
-  const dd = String(today.getDate()).padStart(2, '0');
-  const formattedToday = `${yyyy}-${mm}-${dd}`;
 
-  const startDateInput = document.getElementById("startDate");
-  const endDateInput = document.getElementById("endDate");
 
-  startDateInput.setAttribute("min", formattedToday);
-  endDateInput.setAttribute("min", formattedToday);
 
-  document.querySelector("form").addEventListener("submit", function(event) {
-    const startDate = startDateInput.value;
-    const endDate = endDateInput.value;
+  
 
-    if (startDate < formattedToday) {
-      alert("Start Date cannot be before today.");
-      startDateInput.focus();
-      event.preventDefault();
-      return;
-    }
+    // Date validation
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    const formattedToday = `${yyyy}-${mm}-${dd}`;
 
-    if (endDate < startDate) {
-      alert("End Date cannot be before Start Date.");
-      endDateInput.focus();
-      event.preventDefault();
-      return;
-    }
-  });
-</script>
+    const startDateInput = document.getElementById("startDate");
+    const endDateInput = document.getElementById("endDate");
 
+    startDateInput.setAttribute("min", formattedToday);
+    endDateInput.setAttribute("min", formattedToday);
+  </script>
 </body>
 </html>

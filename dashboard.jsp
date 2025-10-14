@@ -15,9 +15,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+    <!--<meta http-equiv="refresh" content="30"> Auto-refresh every 30 seconds -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HealSync Dashboard</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <!--<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">-->
+  <!--<link rel="stylesheet" href="styles.css">-->
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
     body { display: flex; height: 100vh; background: #f5f7fa; }
@@ -40,7 +43,10 @@
     #medicine-list li { margin-bottom: 6px; font-size: 15px; }
     .missed-doses { margin-top: 40px; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06); }
     .missed-doses h3 { margin-bottom: 10px; font-size: 18px; color: #c00; }
-    .missed-doses li { margin-bottom: 6px; font-size: 15px; color: #900; }
+    .missed-doses li { margin-bottom: 6px; font-size: 15px; }
+    .status-taken { color: green; font-weight: bold; }
+    .status-skipped { color: red; font-weight: bold; }
+    .status-missed { color: rgb(26, 33, 230); font-weight: bold; }
     @keyframes fadeIn { from {opacity: 0; transform: translateY(10px);} to {opacity: 1; transform: translateY(0);} }
     button { margin-left: 10px; padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-size: 15px; }
     .btn-taken { background: #28a745; color: #fff; }
@@ -56,7 +62,7 @@
       HealSync
     </div>
     <nav class="nav">
-      <a href="#">Dashboard</a>
+      <a href="dashboard">Dashboard</a>
       <a href="AddMedicine.html">Add Medicine</a>
       <a href="my_medicines">View My Medicines</a>
       <a href="#">Missed Doses</a>
@@ -66,7 +72,7 @@
   </aside>
 
   <main class="main"> 
-    <div class="header">Welcome Back, <%= username %> 👋</div>
+    <div class="header">Welcome <%= username %> 👋</div>
 
     <div class="cards">
       <div class="card">
@@ -88,12 +94,15 @@
       <div class="card">
         <h3>Missed Doses</h3>
         <p><%= missedDoses != null ? missedDoses.size() : 0 %> dose(s) missed today.</p>
-
       </div>
       <div class="card" onclick="window.location.href='PdfReportServlet'">
-      <h3>Generate PDF Report</h3>
-      <p>Download your dosage history.</p>
+        <h3>Generate PDF Report</h3>
+        <p>Download your dosage history.</p>
       </div>
+        <div class="card" onclick="window.location.href='DoseHistoryServlet'">
+        <h3>All Dose History</h3>
+        <p>View all your taken, skipped, and missed doses.</p>
+  </div>
 
     </div>
 
@@ -111,31 +120,36 @@
     </div>
 
     <div class="missed-doses">
-      <h3>Missed Doses:</h3>
+      <h3>Doses Status:</h3>
       <ul>
         <% if (missedDoses != null && !missedDoses.isEmpty()) {
-              for (Map<String, Object> dose : missedDoses) { %>
-            <li>
+              for (Map<String, Object> dose : missedDoses) {
+                  String statusClass = "";
+                  String status = (String) dose.get("status");
+                  if ("TAKEN".equals(status)) statusClass = "status-taken";
+                  else if ("SKIPPED".equals(status)) statusClass = "status-skipped";
+                  else if ("MISSED".equals(status)) statusClass = "status-missed";
+        %>
+            <li class="<%= statusClass %>">
               <%= dose.get("name") %> at <%= dose.get("time") %> 
-              (<%= dose.get("eventDate") %>) - <%= dose.get("status") %>
+              (<%= dose.get("eventDate") %>) - <%= status %>
             </li>
         <%   }
            } else { %>
             <li>No missed doses today 🎉</li>
-        <% } %>
+        <% } %>  
       </ul>
     </div>
   </main>
-
 <script>
-    const todayMeds = [];
+const todayMeds = [];
 <% 
     if (todayMedicines != null && !todayMedicines.isEmpty()) {
         for (Map<String, String> med : todayMedicines) {
             String name = med.get("name");
             String time = med.get("time");
 %>
-    todayMeds.push({ name: '<%= name %>', time: '<%= time %>', notified: false, alarmTimeout: null });
+    todayMeds.push({ name: '<%= name %>', time: '<%= time %>', notified: false, alarmTimeout: null, status: 'PENDING' });
 <% 
         }
     }
@@ -150,7 +164,7 @@ if (Notification.permission !== "granted") {
 
 let currentMed = null;
 
-// ✅ Popup
+// Popup
 const popup = document.createElement("div");
 popup.id = "medicinePopup";
 popup.style.position = "fixed";
@@ -172,23 +186,25 @@ document.body.appendChild(popup);
 const popupMessage = document.createElement("span");
 popup.appendChild(popupMessage);
 
-// ✅ Mark as Taken button
+// Mark as Taken button
 const takenBtn = document.createElement("button");
 takenBtn.innerText = "Mark as Taken";
 takenBtn.className = "btn-taken";
 popup.appendChild(takenBtn);
 
-// ✅ Skip Medicine button
+// Skip Medicine button
 const skipBtn = document.createElement("button");
 skipBtn.innerText = "Skip Medicine";
 skipBtn.className = "btn-skip";
 popup.appendChild(skipBtn);
 
+// Event listeners for popup buttons
 takenBtn.addEventListener("click", () => {
     stopAlarm();
     hidePopup();
     if (currentMed) {
         logDose(currentMed, "TAKEN");
+        currentMed.status = "TAKEN"; // Update status in JS immediately
     }
 });
 
@@ -197,28 +213,62 @@ skipBtn.addEventListener("click", () => {
     hidePopup();
     if (currentMed) {
         logDose(currentMed, "SKIPPED");
+        currentMed.status = "SKIPPED"; // Update status in JS immediately
     }
 });
 
+// Show / Hide popup
 function showPopup(med) {
     popupMessage.innerHTML = `⏰ Time to take <b>${med.name}</b> now!`;
     popup.style.display = "block";
     currentMed = med;
 }
 function hidePopup() { popup.style.display = "none"; }
-function stopAlarm() { alarmAudio.pause(); alarmAudio.currentTime = 0; }
+function stopAlarm() { 
+    alarmAudio.pause(); 
+    alarmAudio.currentTime = 0; 
+}
 
+// Log dose to backend
 function logDose(med, status) {
     fetch("DoseServlet", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: "medicineName=" + encodeURIComponent(med.name) +
               "&medTime=" + encodeURIComponent(med.time) +
-              "&eventDate=" + "<%= todayDate %>" +
               "&status=" + status
-    }).then(res => console.log("✅ Dose logged:", med.name, status));
+    })
+    .then(res => res.text())
+    .then(data => {
+        console.log("✅ Dose logged:", med.name, status);
+        med.status = status; // ✅ update JS immediately
+    })
+    .catch(err => console.error("Error logging dose:", err));
 }
 
+
+// Trigger alarm for a medicine
+// Check and trigger alarms every 5 seconds
+function checkAndTriggerAlarms() {
+    const now = new Date();
+    const currentHour = now.getHours();
+    const currentMinutes = now.getMinutes();
+
+    todayMeds.forEach(med => {
+        const [hour, minute] = med.time.split(":").map(Number);
+        const nowMinutes = currentHour * 60 + currentMinutes;
+        const medMinutes = hour * 60 + minute;
+
+        // Trigger if time has passed and not yet notified, and status is PENDING
+        if (medMinutes <= nowMinutes && !med.notified && med.status === "PENDING") {
+            triggerAlarm(med);
+            med.notified = true;
+        }
+    });
+}
+setInterval(checkAndTriggerAlarms, 5000);
+
+// Trigger alarm for a medicine
 function triggerAlarm(med) {
     alarmAudio.currentTime = 0;
     alarmAudio.play().catch(err => console.log("Alarm play failed:", err));
@@ -235,10 +285,33 @@ function triggerAlarm(med) {
     med.alarmTimeout = setTimeout(() => {
         stopAlarm();
         hidePopup();
-        logDose(med, "MISSED");
+        if (med.status === "PENDING") { // only mark MISSED if still pending
+            logDose(med, "MISSED");
+            med.status = "MISSED"; // update JS
+        }
     }, 30000);
 }
 
+
+// Mark as Taken function for table buttons
+function markAsTaken(medicineName, medTime) {
+    const med = todayMeds.find(m => m.name === medicineName && m.time === medTime);
+    if (med) {
+        med.status = "TAKEN"; // update JS immediately
+    }
+
+    fetch("DoseServlet", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "medicineName=" + encodeURIComponent(medicineName) +
+              "&medTime=" + encodeURIComponent(medTime) +
+              "&status=TAKEN"
+    })
+    .then(res => console.log("✅ Dose logged via table button:", medicineName))
+    .catch(err => console.error("Error:", err));
+}
+
+// Check and trigger alarms every 5 seconds
 function checkAndTriggerAlarms() {
     const now = new Date();
     const currentHour = now.getHours();
@@ -254,5 +327,6 @@ function checkAndTriggerAlarms() {
 }
 setInterval(checkAndTriggerAlarms, 5000);
 </script>
+
 </body>
 </html>

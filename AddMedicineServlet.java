@@ -11,7 +11,20 @@ public class AddMedicineServlet extends HttpServlet {
         String dosageInstructions = request.getParameter("dosageInstructions");
         String reminderType = request.getParameter("reminderType");
         int dosageCount = Integer.parseInt(request.getParameter("dosageCount"));
+
+        // ✅ Cap dosageCount at 6
+        if (dosageCount > 6) {
+            dosageCount = 6;
+        }
+
         String[] times = request.getParameterValues("time[]"); // ✅ multiple times come here
+
+        // ✅ Limit times array to max 6
+        if (times != null && times.length > 6) {
+            String[] limitedTimes = new String[6];
+            System.arraycopy(times, 0, limitedTimes, 0, 6);
+            times = limitedTimes;
+        }
 
         HttpSession session = request.getSession(false);
         if (session == null || session.getAttribute("userId") == null) {
@@ -27,7 +40,7 @@ public class AddMedicineServlet extends HttpServlet {
 
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/healsync_db", "rohan", "Rohan@1903");
+            conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/healsync_db", "root", "Admin");
 
             // ✅ Insert into medicine_schedule
             String insertMedicine = "INSERT INTO medicine_schedule (user_id, medicine_name, start_date, end_date, dosage_count, dosage_instructions, reminder_type) VALUES (?, ?, ?, ?, ?, ?, ?)";
@@ -57,7 +70,6 @@ public class AddMedicineServlet extends HttpServlet {
                     for (String time : times) {
                         if (time != null && !time.trim().isEmpty()) {
                             try {
-                                // Convert HH:mm → SQL Time
                                 pst.setInt(1, medicineId);
                                 pst.setTime(2, Time.valueOf(time + ":00")); // safely append seconds
                                 pst.addBatch();

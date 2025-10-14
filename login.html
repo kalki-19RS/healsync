@@ -1,48 +1,72 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Login - HealSync</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&display=swap" rel="stylesheet"/>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
-    body { background: #f5f8ff; display: flex; align-items: center; justify-content: center; height: 100vh; }
-    .container { background: white; padding: 2rem 3rem; border-radius: 18px; box-shadow: 0 4px 24px rgba(0,0,0,0.1); width: 350px; }
-    .container h2 { text-align: center; margin-bottom: 1.5rem; }
-    input[type="email"], input[type="password"] {
-      width: 100%; padding: 10px; margin: 10px 0 20px; border: 1px solid #ccc;
-      border-radius: 8px; outline: none; transition: 0.3s ease;
-    }
-    input:focus { border-color: #007bff; }
-    .btn {
-      width: 100%; background: #007bff; color: white; border: none;
-      padding: 12px; border-radius: 24px; cursor: pointer;
-      transition: background 0.3s ease;
-    }
-    .btn:hover { background: #0056d2; }
-    .footer { margin-top: 15px; text-align: center; font-size: 14px; }
-    .footer a { color: #007bff; text-decoration: none; }
-    .footer a:hover { text-decoration: underline; }
-  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-  <div class="container">
-    <h2>Login</h2>
-    <form action="http://localhost:8080/healsync/login" method="post">
+<body class="min-h-screen flex items-center justify-center bg-white relative overflow-hidden">
 
-      <label>Email address</label>
-      <input type="email" name="email" required />
+  <!-- Pastel Wave Background -->
+  <div 
+    class="absolute inset-0 z-0" 
+    style="background: linear-gradient(120deg, #d5c5ff 0%, #a7f3d0 50%, #f0f0f0 100%);">
+  </div>
 
-      <label>Password</label>
-      <input type="password" name="password" required />
+  <!-- Background Watermark -->
+  <div class="absolute inset-0 flex items-center justify-center opacity-5 pointer-events-none">
+    <img src="images/healsync_logo.png" alt="HealSync Logo" class="w-72 h-72 object-contain" />
+  </div>
 
-      <button class="btn" type="submit">Login</button>
-
-      <div class="footer">
-        Don't have an account? <a href="register.html">Register</a>
+  <!-- Login Form -->
+  <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 z-10">
+    <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Login</h2>
+    
+    <form action="http://localhost:8080/healsync/login" method="post" class="space-y-4">
+      
+      <!-- Email -->
+      <div>
+        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email address</label>
+        <input type="email" id="email" name="email" required 
+               placeholder="Enter your email"
+               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"/>
       </div>
+      
+      <!-- Password -->
+      <div>
+        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+        <input type="password" id="password" name="password" required 
+               placeholder="••••••••"
+               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"/>
+      </div>
+
+      <!-- Show Password -->
+      <div class="flex items-center">
+        <input type="checkbox" id="showPassword" onclick="togglePassword()" class="mr-2 text-indigo-600 focus:ring-indigo-500"/>
+        <label for="showPassword" class="text-sm text-gray-600">Show Password</label>
+      </div>
+      
+      <!-- Button -->
+      <button type="submit" 
+              class="w-full bg-indigo-600 text-white py-2 rounded-full shadow-md hover:bg-indigo-700 transition">
+        Login
+      </button>
+      
+      <!-- Footer -->
+      <p class="text-center text-sm text-gray-600 mt-4">
+        Don’t have an account? 
+        <a href="register.html" class="text-indigo-600 hover:underline">Register</a>
+      </p>
     </form>
   </div>
+
+  <script>
+    function togglePassword() {
+      const passField = document.getElementById("password");
+      passField.type = passField.type === "password" ? "text" : "password";
+    }
+  </script>
+
 </body>
 </html>
